@@ -1,6 +1,7 @@
 package com.br.lolapi.controller;
 
 import com.br.lolapi.client.dto.ChampionResponse;
+import com.br.lolapi.models.dto.ChampionStatsByLevelResponse;
 import com.br.lolapi.service.ChampionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,17 @@ public class ChampionController {
 
         return  ResponseEntity.ok(responses);
 
+    }
+
+    @GetMapping("/{name}/stats")
+    public ResponseEntity<ChampionStatsByLevelResponse> findStatsByNameAndLevel(
+            @PathVariable String name,
+            @RequestParam Integer level
+    ) {
+
+        ChampionStatsByLevelResponse response = championService.findStatsByNameAndLevel(name, level);
+
+        return ResponseEntity.ok(response);
     }
 
 

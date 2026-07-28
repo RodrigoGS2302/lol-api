@@ -2,6 +2,7 @@ package com.br.lolapi.service;
 
 import com.br.lolapi.client.dto.ChampionResponse;
 import com.br.lolapi.client.dto.ChampionStatsResponse;
+import com.br.lolapi.models.dto.ChampionStatsByLevelResponse;
 import com.br.lolapi.models.entity.Champion;
 import com.br.lolapi.repositories.ChampionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,61 @@ public class ChampionService {
 
         return responses;
 
+    }
+
+    public ChampionStatsByLevelResponse findStatsByNameAndLevel(String name, Integer level) {
+
+        if (level == null || level < 1 || level > 18) {
+            throw new RuntimeException("O nível deve estar entre 1 e 18.");
+        }
+
+        Champion champion = championRepository.findByNameIgnoreCase(name)
+                .orElseThrow(() -> new RuntimeException("Campeão não encontrado."));
+
+        int levelsGained = level - 1;
+
+        double hp = calculateStat(champion.getHp(), champion.getHpPerLevel(), levelsGained);
+
+        double mp = calculateStat(champion.getMp(), champion.getMpPerLevel(), levelsGained);
+
+        double armor = calculateStat(champion.getArmor(), champion.getArmorPerLevel(), levelsGained);
+
+        double spellBlock = calculateStat(champion.getSpellBlock(), champion.getSpellBlockPerLevel(), levelsGained);
+
+        double hpRegen = calculateStat(champion.getHpRegen(), champion.getHpRegenPerLevel(), levelsGained);
+
+        double mpRegen = calculateStat(champion.getMpRegen(), champion.getMpRegenPerLevel(), levelsGained);
+
+        double crit = calculateStat(champion.getCrit(), champion.getCritPerLevel(), levelsGained);
+
+        double attackDamage = calculateStat(champion.getAttackDamage(), champion.getAttackDamagePerLevel(), levelsGained);
+
+        double attackSpeed = calculateStat(champion.getAttackSpeed(), champion.getAttackSpeedPerLevel(), levelsGained);
+
+        return new ChampionStatsByLevelResponse(
+                champion.getName(),
+                level,
+                hp,
+                mp,
+                champion.getMoveSpeed(),
+                armor,
+                spellBlock,
+                champion.getAttackRange(),
+                hpRegen,
+                mpRegen,
+                crit,
+                attackDamage,
+                attackSpeed
+        );
+    }
+
+    private double calculateStat(
+            double initialValue,
+            double valuePerLevel,
+            int levelsGained
+    ) {
+
+        return initialValue + valuePerLevel * levelsGained;
     }
 
     public Champion toChampionEntity (ChampionResponse championResponse){
